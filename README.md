@@ -2,7 +2,7 @@
 
 A small, production-style internal tool: a Red / Yellow / Green cybersecurity and compliance readiness scorecard. Answer across seven domains, get an instant score, a domain radar, and prioritized next steps. Built front-to-back to show how I ship.
 
-**Live demo:** _deploying to Cloudflare Pages — link here_
+**Live demo:** https://cyber-readiness-console.vercel.app  (live and interactive)
 
 ---
 
