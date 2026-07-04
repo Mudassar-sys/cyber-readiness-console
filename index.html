@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Readiness Console · CrewNexa</title>
+<style>
+  :root{
+    --bg:#04060f; --card:rgba(255,255,255,.045); --line:rgba(120,160,255,.16);
+    --txt:#e9f0ff; --mut:#8ea3c9; --cy:#26d8ee; --grn:#2fe6a0; --amb:#f7b93d; --red:#ff5a78; --p:#6d5efc;
+    --glow:0 0 24px rgba(38,216,238,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--txt);min-height:100vh;overflow-x:hidden;
+    background:radial-gradient(1100px 560px at 82% -10%,rgba(109,94,252,.22),transparent 60%),
+      radial-gradient(900px 500px at -8% 12%,rgba(38,216,238,.16),transparent 58%),var(--bg);padding-bottom:28px}
+  #grid{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+    background-image:linear-gradient(rgba(90,140,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(90,140,255,.14) 1px,transparent 1px);
+    background-size:52px 52px;-webkit-mask:radial-gradient(circle at 50% 20%,#000,transparent 78%);mask:radial-gradient(circle at 50% 20%,#000,transparent 78%)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  .top{display:flex;align-items:center;gap:12px;padding:16px 0 6px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}
+  .shield{width:38px;height:40px;display:grid;place-items:center;font-size:19px;
+    clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);
+    background:linear-gradient(160deg,var(--cy),var(--p));box-shadow:var(--glow)}
+  .logo span{background:linear-gradient(90deg,var(--cy),var(--grn));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo small{display:block;font-size:10px;color:var(--mut);letter-spacing:3px;text-transform:uppercase;font-weight:600}
+  .sp{flex:1}
+  .pill{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:7px 13px;font-size:12px;font-weight:700;color:var(--mut)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn);animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.35;transform:scale(1.4)}}
+
+  h1{font-size:26px;margin:14px 0 3px}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--cy),var(--grn));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:14px;max-width:640px}
+
+  .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+  @media(max-width:860px){.cols{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(10px)}
+  .results{position:sticky;top:14px}
+
+  .dom{border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:11px;background:rgba(255,255,255,.02)}
+  .domh{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .domh .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:rgba(109,94,252,.18);border:1px solid var(--line)}
+  .domh b{font-size:13.5px;flex:1}
+  .domh .ds{font-size:12px;font-weight:800;padding:3px 9px;border-radius:20px}
+  .q{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12.5px;color:#cdd8f2}
+  .q .lbl{flex:1}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:0 0 auto}
+  .seg button{background:transparent;border:0;color:var(--mut);font-size:11px;font-weight:800;padding:6px 10px;cursor:pointer;transition:.15s}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on[data-v="yes"]{background:rgba(47,230,160,.22);color:#bff7e0}
+  .seg button.on[data-v="part"]{background:rgba(247,185,61,.22);color:#ffe6ad}
+  .seg button.on[data-v="no"]{background:rgba(255,90,120,.22);color:#ffc3cf}
+
+  .score{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+  .gauge{position:relative;width:132px;height:132px;flex:0 0 auto}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .gauge .num{font-size:34px;font-weight:900;line-height:1}
+  .gauge .lb{font-size:10px;color:var(--mut);letter-spacing:2px;text-transform:uppercase}
+  .verdict{flex:1}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:900;padding:9px 15px;border-radius:12px;letter-spacing:.3px}
+  .verdict p{color:var(--mut);font-size:12px;margin-top:8px}
+  .g{background:rgba(47,230,160,.16);color:var(--grn);border:1px solid rgba(47,230,160,.45)}
+  .a{background:rgba(247,185,61,.16);color:var(--amb);border:1px solid rgba(247,185,61,.45)}
+  .r{background:rgba(255,90,120,.16);color:var(--red);border:1px solid rgba(255,90,120,.45)}
+
+  .radar{display:grid;place-items:center;margin:6px 0 10px}
+  .bars{margin-top:6px}
+  .bar{margin:9px 0}
+  .bar .t{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;color:#cdd8f2}
+  .bar .track{height:8px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+  .bar .fill{height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1),background .3s}
+
+  h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--cy);margin:14px 0 7px;display:flex;gap:8px;align-items:center}
+  .rec{border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin:7px 0;font-size:12px;color:#d6e0f5;display:flex;gap:9px;background:rgba(255,255,255,.02)}
+  .rec .pin{width:7px;border-radius:6px;flex:0 0 7px}
+  .foot{max-width:1180px;margin:18px auto 0;padding:14px 16px;color:var(--mut);font-size:11px;text-align:center;border-top:1px solid var(--line)}
+  .foot b{color:var(--txt)}
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><div class="shield">🛡️</div><div>Cyber<span>Ready</span><small>Readiness Console</small></div></div>
+    <div class="sp"></div>
+    <div class="pill"><span class="dot"></span>Live scoring engine</div>
+  </div>
+
+  <h1>Cybersecurity &amp; Compliance <em>Readiness Scorecard</em></h1>
+  <div class="sub">Answer across seven security and compliance domains and get an instant Red / Yellow / Green readiness score with prioritized next steps. Interactive demo, the same scoring logic runs as a Python backend in production.</div>
+
+  <div class="cols">
+    <div class="panel" id="assess"></div>
+
+    <div class="panel results">
+      <div class="score">
+        <div class="gauge">
+          <svg width="132" height="132" viewBox="0 0 132 132">
+            <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="11"/>
+            <circle id="ring" cx="66" cy="66" r="56" fill="none" stroke="var(--grn)" stroke-width="11" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"/>
+          </svg>
+          <div class="val"><div class="num" id="ovr">0</div><div class="lb">Score</div></div>
+        </div>
+        <div class="verdict">
+          <span class="badge" id="badge">Assessing…</span>
+          <p id="vtext">Your overall readiness and posture verdict.</p>
+        </div>
+      </div>
+
+      <div class="radar">
+        <svg id="radar" width="260" height="230" viewBox="0 0 260 230"></svg>
+      </div>
+
+      <div class="bars" id="bars"></div>
+
+      <h3>⚡ Priority actions</h3>
+      <div id="recs"></div>
+    </div>
+  </div>
+
+  <div class="foot">Built by <b>CrewNexa</b> · Python-scored readiness engine · deployable on Cloudflare Pages · full-stack (HTML/CSS/JS + Python backend)</div>
+</div>
+
+<script>
+const DOMAINS=[
+ {k:'iam',n:'Identity & Access',ic:'🔑',q:['MFA enforced for all users','Least-privilege / RBAC in place','Automated offboarding process']},
+ {k:'data',n:'Data Protection',ic:'🔒',q:['Encryption at rest and in transit','Data classification defined','DLP controls active']},
+ {k:'end',n:'Endpoint Security',ic:'💻',q:['EDR / antivirus deployed everywhere','Patch management automated','Full-disk encryption on devices']},
+ {k:'mail',n:'Email Security',ic:'✉️',q:['SPF, DKIM and DMARC configured','Advanced phishing filtering','Staff phishing training run']},
+ {k:'bak',n:'Backup & Recovery',ic:'💾',q:['Automated backups running','Offsite / immutable copies','Restore tested in last 90 days']},
+ {k:'grc',n:'Compliance & GRC',ic:'📋',q:['Framework mapped (SOC2/HIPAA/NIST)','Policies documented & signed','Risk register maintained']},
+ {k:'ir',n:'Incident Response',ic:'🚨',q:['Incident response plan exists','Central logging / SIEM','Tabletop drill in last year']},
+];
+const REC={iam:'Enforce MFA everywhere and tighten role-based access — the fastest risk reduction.',
+ data:'Turn on encryption and data classification so sensitive data is provably protected.',
+ end:'Deploy EDR and automate patching to close the most-exploited endpoint gaps.',
+ mail:'Set SPF/DKIM/DMARC and add phishing training — email is the top attack vector.',
+ bak:'Add offsite immutable backups and test a restore — your ransomware safety net.',
+ grc:'Map to a framework and document policies so you are defensible under audit.',
+ ir:'Write an IR plan and enable central logging so you can detect and respond fast.'};
+const VAL={yes:100,part:50,no:0};
+const state={};
+DOMAINS.forEach(d=>{state[d.k]=d.q.map((_,i)=> i===0?'yes':(Math.random()<.5?'part':(Math.random()<.5?'yes':'no')));});
+
+function color(s){return s>=80?'var(--grn)':s>=50?'var(--amb)':'var(--red)';}
+function cls(s){return s>=80?'g':s>=50?'a':'r';}
+
+function renderAssess(){
+  const el=document.getElementById('assess');
+  el.innerHTML=DOMAINS.map(d=>{
+    const ds=domScore(d.k);
+    return `<div class="dom"><div class="domh"><div class="ic">${d.ic}</div><b>${d.n}</b>
+      <span class="ds" style="background:${color(ds)}22;color:${color(ds)}">${ds}%</span></div>
+      ${d.q.map((q,i)=>`<div class="q"><span class="lbl">${q}</span>
+        <div class="seg">
+          <button data-v="yes" data-d="${d.k}" data-i="${i}" class="${state[d.k][i]==='yes'?'on':''}">Yes</button>
+          <button data-v="part" data-d="${d.k}" data-i="${i}" class="${state[d.k][i]==='part'?'on':''}">Partial</button>
+          <button data-v="no" data-d="${d.k}" data-i="${i}" class="${state[d.k][i]==='no'?'on':''}">No</button>
+        </div></div>`).join('')}
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{state[b.dataset.d][+b.dataset.i]=b.dataset.v;renderAll();});
+}
+function domScore(k){const a=state[k];return Math.round(a.reduce((s,v)=>s+VAL[v],0)/a.length);}
+function overall(){return Math.round(DOMAINS.reduce((s,d)=>s+domScore(d.k),0)/DOMAINS.length);}
+
+let cur=0;
+function renderGauge(target){
+  const badge=document.getElementById('badge'),vt=document.getElementById('vtext'),ring=document.getElementById('ring');
+  const step=()=>{cur+= (target-cur)*.18; if(Math.abs(target-cur)<.6)cur=target;
+    document.getElementById('ovr').textContent=Math.round(cur);
+    ring.style.stroke=color(cur); ring.style.strokeDashoffset=351.9*(1-cur/100);
+    if(Math.round(cur)!==target)requestAnimationFrame(step);};
+  step();
+  badge.className='badge '+cls(target);
+  badge.textContent= target>=80?'🟢 GREEN · Strong': target>=50?'🟡 YELLOW · At Risk':'🔴 RED · Critical Gaps';
+  vt.textContent= target>=80?'Solid posture. Maintain controls and keep evidence audit-ready.':
+    target>=50?'Meaningful gaps that raise breach and audit exposure. Prioritize the actions below.':
+    'High exposure. Several core controls are missing — address the red items first.';
+}
+function renderBars(){
+  document.getElementById('bars').innerHTML=DOMAINS.map(d=>{const s=domScore(d.k);
+    return `<div class="bar"><div class="t"><span>${d.ic} ${d.n}</span><span style="color:${color(s)};font-weight:800">${s}%</span></div>
+    <div class="track"><div class="fill" style="width:${s}%;background:${color(s)};box-shadow:0 0 10px ${color(s)}"></div></div></div>`;}).join('');
+}
+function renderRadar(){
+  const cx=130,cy=115,R=88,N=DOMAINS.length;
+  const pt=(i,r)=>{const a=-Math.PI/2 + i*2*Math.PI/N;return [cx+Math.cos(a)*r, cy+Math.sin(a)*r];};
+  let g='';
+  for(let ring=1;ring<=4;ring++){let p=[];for(let i=0;i<N;i++){const[x,y]=pt(i,R*ring/4);p.push(x+','+y);}g+=`<polygon points="${p.join(' ')}" fill="none" stroke="rgba(120,160,255,.14)"/>`;}
+  for(let i=0;i<N;i++){const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(120,160,255,.14)"/>`;
+    const[lx,ly]=pt(i,R+14);g+=`<text x="${lx}" y="${ly}" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#8ea3c9">${DOMAINS[i].ic}</text>`;}
+  let poly=[];for(let i=0;i<N;i++){const[x,y]=pt(i,R*domScore(DOMAINS[i].k)/100);poly.push(x+','+y);}
+  const ov=overall();
+  g+=`<polygon points="${poly.join(' ')}" fill="${color(ov)}22" stroke="${color(ov)}" stroke-width="2"/>`;
+  for(let i=0;i<N;i++){const[x,y]=pt(i,R*domScore(DOMAINS[i].k)/100);g+=`<circle cx="${x}" cy="${y}" r="3" fill="${color(ov)}"/>`;}
+  document.getElementById('radar').innerHTML=g;
+}
+function renderRecs(){
+  const gaps=DOMAINS.map(d=>({d,s:domScore(d.k)})).filter(o=>o.s<80).sort((a,b)=>a.s-b.s);
+  const el=document.getElementById('recs');
+  if(!gaps.length){el.innerHTML=`<div class="rec"><span class="pin" style="background:var(--grn)"></span>All domains are green. Keep controls enforced and evidence current.</div>`;return;}
+  el.innerHTML=gaps.slice(0,4).map(o=>`<div class="rec"><span class="pin" style="background:${color(o.s)}"></span><span><b style="color:${color(o.s)}">${o.d.n} · ${o.s}%</b><br>${REC[o.d.k]}</span></div>`).join('');
+}
+function renderAll(){renderAssess();renderGauge(overall());renderBars();renderRadar();renderRecs();}
+renderAll();
+</script>
+</body>
+</html>
